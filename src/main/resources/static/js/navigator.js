@@ -79,5 +79,9 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => link.suspend(true));
 window.addEventListener('pageshow', e => { if(e.persisted && room) link.connect(); });
-const invite = location.hash.slice(1);
-if (/^[0-9]{6}$/.test(invite)) join(invite);
+function followInvite() {
+  const invite = location.hash.slice(1);
+  if (!room && /^[0-9]{6}$/.test(invite)) join(invite);
+}
+window.addEventListener('hashchange', followInvite);
+followInvite();

@@ -67,7 +67,6 @@ async function stop(){
   await phone.click('#connect');
   await wait(phone,'#connect:enabled');
   assert.match(await val('joinMessage',phone),/不存在/);
-  await phone.goto('about:blank');
   await phone.goto(nav+'#'+code);
   await wait(page,'#begin:enabled');
   await phone.waitForFunction(()=>document.querySelector('#overview').width>300);
