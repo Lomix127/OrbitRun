@@ -1,6 +1,12 @@
 import { send, mediaStore, checkFile } from './api.js';
 
 const $ = id => document.getElementById(id);
+window.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !event.repeat && !event.defaultPrevented) {
+    $('backToMenu').click();
+  }
+});
+
 const feedback = text => { $('feedback').textContent = text; };
 const audio = new Audio();
 const changes = {};

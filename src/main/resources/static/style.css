@@ -55,6 +55,9 @@ dialog::backdrop{background:#070820bb}
 dialog button,.records>a.btn{width:100%;margin:14px 0 4px}
 .inside{padding:38px 0}
 .back{font-size:14px;margin-bottom:20px}
+.settings-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.settings-header h2{margin:0}
+.settings-header #backToMenu{min-height:44px;padding:9px 14px;font-size:15px;letter-spacing:.03em;gap:6px}
 .settings label:not(.upload){display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:bold}
 output,.ESCAPED{color:var(--aqua)}
 input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;margin:14px 0;height:10px}
