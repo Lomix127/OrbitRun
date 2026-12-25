@@ -1,7 +1,7 @@
 import { star, sprite } from './art.js';
 import { safeTile } from './search.js';
 
-const tile = 32;
+export const tile = 32;
 const middle = i => Math.round((i + 0.5) * tile);
 const colors = { I: '#54edff', A: '#ffe15a', F: '#afa3ff' };
 

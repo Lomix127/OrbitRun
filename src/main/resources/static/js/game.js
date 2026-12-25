@@ -2,13 +2,15 @@ import { World, items } from './world.js';
 import { directions } from './search.js';
 import { Renderer } from './draw.js';
 import { Host } from './host.js';
+import { Assist } from './assist.js';
+import { CoopView } from './vision.js';
 import { send, mediaStore, checkFile } from './api.js';
 
 const $ = id => document.getElementById(id);
 const arena = document.querySelector('.arena');
 const levelId = Number(arena.dataset.id);
 const coop = document.body.classList.contains('coop');
-let host;
+let host, assist;
 sessionStorage.setItem('stage', String(levelId));
 const title = $('title').textContent;
 const custom = {};
@@ -28,7 +30,13 @@ function text(id, value) {
   if(el.textContent !== String(value)) el.textContent=value;
 }
 function sync(force=false) {
-  if (state !== 'loading') host?.sync(world,board,title,state,{},force);
+  if (assist && state !== 'loading') host.sync(world,board,title,state,{support:assist.status(world)},force);
+}
+function receiveCommand(message) {
+  if (!host.online || !assist?.apply(world,state,message)) return;
+  renderer.render(world);
+  hud();
+  sync(true);
 }
 function peerChanged(online) {
   $('begin').disabled = $('resume').disabled = !online;
@@ -65,6 +73,13 @@ function hud() {
   const mode=world.until.F>world.time?'已冻结':world.mode==='Idle'?
     '等待 '+Math.max(0, Math.ceil(3-world.time))+'s':world.mode==='Patrol'?'巡逻中':'追捕中';
   text('hunter',mode);
+  if (assist) {
+    const {direction,reveal,taunt} = assist.status(world);
+    const range = reveal ? '全图共享 ' + reveal + 's' : '局部视野 3 × 3';
+    text('guidance',direction ? '导航员  ' + direction + '　·　' + range : range);
+    $('guidance').classList.toggle('marked',Boolean(direction));
+    text('taunt',taunt ? '巡查机　' + taunt : '');
+  }
 }
 async function prepare() {
   keys.clear();
@@ -75,11 +90,15 @@ async function prepare() {
   try {
     board = await send(coop ? '/api/runs/coop' : '/api/runs',{levelId});
     world = new World(board);
-    renderer = new Renderer($('map'),board.map,custom);
+    if (coop) {
+      assist = new Assist(board.runId);
+      renderer = new CoopView($('map'),board.map,custom,assist);
+    } else renderer = new Renderer($('map'),board.map,custom);
     renderer.render(world);
     hud();
     state='ready';
     overlay('STAGE ' + fmt(levelId), title,
+      (coop ? '电脑用 WASD 移动，只能看到周围八格。手机看全图指路。\n' : '') +
       '收集 ' + world.threshold + ' / ' + world.total + ' 颗能量球，前往出口。\n追捕速度 ' + board.speedPct + '% · 开局 3 秒后开始追捕',
       ['begin']);
     $('begin').focus({preventScroll:true});
@@ -122,6 +141,7 @@ function frame(now) {
   const dt = Math.max(0,Math.min((now-last)/1000,0.1));
   last=now;
   world.update(dt,[...keys].at(-1));
+  assist?.observe(world);
   renderer.render(world);
   hud();
   sync();
@@ -136,7 +156,8 @@ async function settle() {
   state='saving';
   const win=pending.event==='EXIT';
   const heading=win?(world.collected===board.total?'完美通关':'成功逃脱'):'被捕了';
-  const stats='收集 '+world.collected+' / '+world.total+' 颗 · 用时 '+$('time').textContent;
+  const stats='收集 '+world.collected+' / '+world.total+' 颗 · 用时 '+$('time').textContent
+    + (assist ? '\n' + $('taunt').textContent : '');
   overlay('RESULT',heading,stats,[],'保存成绩中…');
   try {
     const score=await send('/api/runs/'+board.runId+'/finish',pending);
@@ -196,6 +217,6 @@ try {
 if (coop) {
   if ($('advance')) $('advance').href += '?coop=true';
   peerChanged(false);
-  host = new Host(peerChanged, () => {});
+  host = new Host(peerChanged, receiveCommand);
 }
 await prepare();

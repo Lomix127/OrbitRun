@@ -1,5 +1,6 @@
 import { Link } from './link.js';
-import { Renderer } from './draw.js';
+import { Renderer, tile } from './draw.js';
+import { cell } from './search.js';
 
 const $ = id => document.getElementById(id);
 const phases = {
@@ -7,6 +8,7 @@ const phases = {
   saving:'结算中', unsaved:'等待重试', done:'已结束', error:'开局失败'
 };
 let room = '', online = false, activeRun, renderer, frame;
+const buttons = document.querySelectorAll('[data-command]');
 const link = new Link(() => ({type:'join', code:room}), receive, () => {
   online = false;
   $('joinMessage').textContent = '连接中断，正在重连…';
@@ -16,7 +18,41 @@ const link = new Link(() => ({type:'join', code:room}), receive, () => {
 
 function resetControls() {
   frame = null;
+  buttons.forEach(button => button.disabled = true);
+  $('radio').textContent = '';
   $('navNotice').textContent = '等待电脑同步';
+}
+function controls(msg) {
+  const {direction,markWait,reveal,revealWait,freezeLeft,freezeWait,taunt} = msg.support;
+  for (const button of buttons) {
+    const name = button.dataset.command;
+    const blocked = name === 'REVEAL' ? revealWait : name === 'FREEZE' ? !freezeLeft || freezeWait : markWait;
+    button.disabled = msg.phase !== 'running' || !!blocked || !!msg.finished;
+  }
+  $('markStatus').textContent = markWait ? (direction || '标记已结束') + ' · 冷却 ' + markWait + ' 秒' : '显示 3 秒 · 冷却 5 秒';
+  $('revealStatus').textContent = reveal ? '共享中 ' + reveal + ' 秒' :
+    revealWait ? '冷却 ' + revealWait + ' 秒' : '4 秒 · 冷却 30 秒';
+  $('freezeStatus').textContent = !freezeLeft ? '本局已用完' :
+    (freezeWait ? '冷却 ' + freezeWait + ' 秒' : '2 秒') + ' · 余 ' + freezeLeft + ' 次';
+  $('radio').textContent = taunt ? '巡查机　' + taunt : '冻结只会让追捕者停下，接触仍会被捕。';
+  $('radio').classList.toggle('speaking',Boolean(taunt));
+}
+for (const button of buttons) {
+  button.onclick = () => {
+    if (!online || frame?.phase !== 'running' || button.disabled) return;
+    link.send({type:'assist', command:button.dataset.command, runId:frame.runId});
+  };
+}
+
+function outline(msg) {
+  const {x,y} = cell(msg.player);
+  const g = renderer.ctx;
+  g.save();
+  g.lineWidth = 2;
+  g.strokeStyle = '#8dfaff';
+  g.setLineDash([6,4]);
+  g.strokeRect((x-1)*tile+1,(y-1)*tile+1,3*tile-2,3*tile-2);
+  g.restore();
 }
 function exit(message) {
   room = '';
@@ -56,6 +92,8 @@ function receive(msg) {
     renderer = new Renderer($('overview'),msg.map,{});
   }
   renderer.render({...msg, burst:[]});
+  if (!msg.support.reveal) outline(msg);
+  controls(msg);
   $('stage').textContent = msg.stage;
   $('phase').textContent = phases[msg.phase] || '等待开始';
   $('navCount').textContent = '收集 ' + msg.collected + ' / ' + msg.total;

@@ -32,6 +32,26 @@
   <div class="legend"><span>行动者</span><span>追捕者</span><span>出口</span><span>安全屋</span></div>
   <div id="telemetry"><span id="navEnergy"></span><span id="navItem"></span><span id="navHunter"></span></div>
   <p id="navNotice" role="status">等待电脑开始挑战</p>
+  <section id="controls" aria-label="导航支援">
+    <div class="channel"><strong>方向标记</strong><span id="markStatus">显示 3 秒 · 冷却 5 秒</span></div>
+    <div class="arrows">
+      <button data-command="LEFT" aria-label="向左" disabled>←</button>
+      <button data-command="UP" aria-label="向上" disabled>↑</button>
+      <button data-command="DOWN" aria-label="向下" disabled>↓</button>
+      <button data-command="RIGHT" aria-label="向右" disabled>→</button>
+    </div>
+    <div class="skills">
+      <button data-command="REVEAL" disabled>
+        <b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/></svg>共享全图</b>
+        <span id="revealStatus">4 秒 · 冷却 30 秒</span>
+      </button>
+      <button data-command="FREEZE" disabled>
+        <b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v22M2 6l20 12M2 18 22 6M8 3l4 4 4-4M8 21l4-4 4 4M2 10l5-1-1-5M18 20l-1-5 5-1M2 14l5 1-1 5M18 4l-1 5 5 1"/></svg>紧急冻结</b>
+        <span id="freezeStatus">2 秒 · 剩余 2 次</span>
+      </button>
+    </div>
+    <div id="radio">冻结只会让追捕者停下，接触仍会被捕。</div>
+  </section>
 </main>
 </body>
 </html>

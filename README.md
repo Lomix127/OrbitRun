@@ -1,12 +1,16 @@
 # 星港逃逸　Orbit Run
 
-JavaWeb 单人迷宫追逃游戏。玩家收集金色能量球，借助双门安全屋和道具躲避巡查机，最后进入出口。默认使用浏览器实时模拟和本地文件数据库。
+JavaWeb 迷宫追逃游戏，支持单人逃脱和电脑＋手机双人协作。玩家收集金色能量球，借助双门安全屋和道具躲避巡查机，最后进入出口。默认使用浏览器实时模拟和本地文件数据库。
 
 ## 在 Windows 上运行
 
 1. 先完整解压压缩包，进入 OrbitRun 文件夹。建议解压到有写入权限的位置。使用 JDK 17 或 21，开发验证使用 JDK 21。
 2. 双击 start.cmd，等待浏览器打开。保持终端窗口开启。若浏览器没有自动打开，请手动访问 [本地首页](http://127.0.0.1:18628/)。
-3. 在主菜单用左右箭头选择关卡，点击“开始游戏”，在准备页点击“开始挑战”。按 Esc 暂停，结束运行时在终端按 Ctrl+C。
+3. 在主菜单用左右箭头选择关卡，点击“单人逃脱”或“双人协作”，在准备页点击“开始挑战”。按 Esc 暂停，结束运行时在终端按 Ctrl+C。
+
+双人试玩时，手机和电脑连接同一可信局域网。电脑选择“双人协作”，手机用浏览器扫码或输入房间号。手机看到全图后，由电脑开始游戏。电脑只能看到角色所在格和周围八格，手机通过方向标记、共享全图和紧急冻结支援。详见[双人协作与联机说明](docs/双人协作.md)。
+
+为支持手机，服务默认监听全部 IPv4 网卡。游戏、战绩、设置和创建房间仅供本机访问。若只玩单人且希望仅监听本机，可使用 `java -jar orbit-run.jar --server.address=127.0.0.1`。
 
 也可以直接在本目录的终端执行以下命令。演示所需依赖和资源已放入 JAR，无需 Maven、Node.js 或外部数据库。
 
@@ -49,6 +53,7 @@ java -jar orbit-run.jar --server.port=18630
 | 文件或目录 | 用途 |
 |---|---|
 | src/main/java/cn/orbit/controller | PageController 返回 MVC 模板，RunController 接收 JSON |
+| src/main/java/cn/orbit/coop | RoomRelay 管理房间和消息转发，NavigatorAccessFilter 限制局域网访问 |
 | src/main/java/cn/orbit/service | RunService 创建对局、校验设置、判定胜负和防止重复结算。MapRules 验证地图 |
 | src/main/java/cn/orbit/mapper | MyBatis 注解 SQL，负责关卡、设置和历史的读写 |
 | src/main/java/cn/orbit/model | Game 内的数据记录，区分请求、快照、成绩和历史视图 |
@@ -71,7 +76,14 @@ java -jar target/orbit-run.jar
 前端逻辑测试另用 Node.js 运行，测试无需安装 npm 包。
 
 ```shell
-node --test tests/world.test.js
+node --test tests/world.test.js tests/assist.test.js
+```
+
+浏览器联调测试使用 Node.js、Playwright 和 Edge。可通过 PLAYWRIGHT_PATH 指定 Playwright 模块路径，EDGE_PATH 指定浏览器路径。用临时目录保存独立数据库和截图。
+
+```shell
+node tests/e2e.cjs target/orbit-run.jar
+node tests/coop.cjs target/orbit-run.jar
 ```
 
 修改源码后请运行 target 目录中新构建的 JAR。start.cmd 运行的是根目录的交付快照。

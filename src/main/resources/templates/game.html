@@ -22,6 +22,8 @@
   </header>
   <div class="field">
     <canvas id="map" aria-label="迷宫地图"></canvas>
+    <div th:if="${coop}" id="guidance" role="status"></div>
+    <div th:if="${coop}" id="taunt" role="status"></div>
     <div class="curtain" id="curtain">
       <section class="panel" id="box">
         <small id="tagline">ORBIT RUN</small>
