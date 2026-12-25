@@ -20,6 +20,9 @@ public class RunController {
     @PostMapping("/runs")
     public Reply start(@RequestBody Start input) { return Reply.success(service.start(input)); }
 
+    @PostMapping("/runs/coop")
+    public Reply startCoop(@RequestBody Start input) { return Reply.success(service.start(input, true)); }
+
     @PostMapping("/runs/{runId}/finish")
     public Reply finish(@PathVariable long runId, @RequestBody Finish input) {
         return Reply.success(service.finish(runId, input));

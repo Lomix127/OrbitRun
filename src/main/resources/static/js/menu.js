@@ -9,6 +9,7 @@ if (stages.length) {
     stages.forEach((s, index) => { s.hidden = index !== current; });
     const id = stages[current].dataset.id;
     start.href = '/game/' + id;
+    document.querySelector('#coop').href = start.href + '?coop=true';
     sessionStorage.setItem('stage', id);
   }
   select(0);

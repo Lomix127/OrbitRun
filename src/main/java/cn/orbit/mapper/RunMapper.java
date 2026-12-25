@@ -12,6 +12,9 @@ public interface RunMapper {
     @Options(useGeneratedKeys = true, keyProperty = "runId", keyColumn = "run_id")
     void create(NewRun run);
 
+    @Insert("INSERT INTO coop_run(run_id) VALUES (#{id})")
+    void markCoop(long id);
+
     @Select("""
         SELECT total, event_type, collected, elapsed_ms, result
         FROM game_run WHERE run_id = #{id} FOR UPDATE
@@ -26,8 +29,10 @@ public interface RunMapper {
     int finish(@Param("id") long id, @Param("input") Finish input, @Param("result") Outcome result);
 
     @Select("""
-        SELECT r.run_id, l.name, r.speed_pct, r.total, r.collected, r.elapsed_ms, r.result, r.ended_at
+        SELECT r.run_id, CASE WHEN c.run_id IS NULL THEN l.name ELSE CONCAT(l.name, ' · 双人') END,
+               r.speed_pct, r.total, r.collected, r.elapsed_ms, r.result, r.ended_at
         FROM game_run r JOIN game_level l ON r.level_id = l.id
+        LEFT JOIN coop_run c ON r.run_id = c.run_id
         WHERE r.ended_at IS NOT NULL ORDER BY r.ended_at DESC, r.run_id DESC
         """)
     List<History> history();

@@ -39,11 +39,17 @@ public class RunService {
 
     @Transactional
     public Board start(Start input) {
+        return start(input, false);
+    }
+
+    @Transactional
+    public Board start(Start input, boolean coop) {
         if (input.levelId() == null) throw new RuleViolation(400, "请选择关卡");
         Level level = level(input.levelId());
         var map = MapRules.parse(level.mapText());
-        var run = new NewRun(level.id(), map.total(), settings.get().speedPct());
+        var run = new NewRun(level.id(), map.total(), coop ? 70 : settings.get().speedPct());
         runs.create(run);
+        if (coop) runs.markCoop(run.runId);
         return new Board(run.runId, level.id(), map.rows(), run.total, run.speedPct, map.spawn());
     }
 

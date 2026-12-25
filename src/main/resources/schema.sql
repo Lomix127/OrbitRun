@@ -19,6 +19,11 @@ CREATE TABLE IF NOT EXISTS game_run (
     FOREIGN KEY (level_id) REFERENCES game_level(id)
 );
 
+CREATE TABLE IF NOT EXISTS coop_run (
+    run_id BIGINT PRIMARY KEY,
+    FOREIGN KEY (run_id) REFERENCES game_run(run_id)
+);
+
 CREATE TABLE IF NOT EXISTS player_settings (
     profile_id INT PRIMARY KEY,
     speed_pct INT NOT NULL,

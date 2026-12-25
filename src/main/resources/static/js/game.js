@@ -1,11 +1,14 @@
 import { World, items } from './world.js';
 import { directions } from './search.js';
 import { Renderer } from './draw.js';
+import { Host } from './host.js';
 import { send, mediaStore, checkFile } from './api.js';
 
 const $ = id => document.getElementById(id);
 const arena = document.querySelector('.arena');
 const levelId = Number(arena.dataset.id);
+const coop = document.body.classList.contains('coop');
+let host;
 sessionStorage.setItem('stage', String(levelId));
 const title = $('title').textContent;
 const custom = {};
@@ -24,12 +27,24 @@ function text(id, value) {
   const el=$(id);
   if(el.textContent !== String(value)) el.textContent=value;
 }
+function sync(force=false) {
+  if (state !== 'loading') host?.sync(world,board,title,state,{},force);
+}
+function peerChanged(online) {
+  $('begin').disabled = $('resume').disabled = !online;
+  if (!online && state === 'running') pause();
+  sync(true);
+}
 function overlay(label, header, message, buttons, info='') {
   $('curtain').hidden=false;
   text('tagline',label);text('title',header);text('desc',message);text('status',info);
   for (const id of actions) if ($(id)) $(id).hidden=!buttons.includes(id);
   $('pause').disabled=true;
   $('use').disabled=true;
+  if (coop) {
+    document.querySelector('.room').hidden = !['ready','paused'].includes(state);
+    sync(true);
+  }
 }
 function hud() {
   text('count', world.collected + ' / ' + world.total);
@@ -58,7 +73,7 @@ async function prepare() {
   pending=null;
   overlay('ORBIT RUN',title,'正在准备地图…',[]);
   try {
-    board = await send('/api/runs',{levelId});
+    board = await send(coop ? '/api/runs/coop' : '/api/runs',{levelId});
     world = new World(board);
     renderer = new Renderer($('map'),board.map,custom);
     renderer.render(world);
@@ -81,12 +96,14 @@ function playMusic() {
 }
 function play() {
   if(state!=='paused' && state!=='ready') return;
+  if(coop && !host.online) return;
   keys.clear();
   state='running';
   world.paused=false;
   $('curtain').hidden=true;
   $('use').disabled=$('pause').disabled=false;
   last=performance.now();
+  sync(true);
   playMusic();
   frameId=requestAnimationFrame(frame);
 }
@@ -107,6 +124,7 @@ function frame(now) {
   world.update(dt,[...keys].at(-1));
   renderer.render(world);
   hud();
+  sync();
   if(world.finished) {
     pending=Object.freeze({event:world.finished,collected:world.collected,elapsedMs:Math.round(world.time*1000)});
     audio.pause();
@@ -175,4 +193,9 @@ try {
   }
   if(files.song) audio.src=URL.createObjectURL(files.song);
 } catch { text('signal','本地素材不可用，使用默认资源'); }
+if (coop) {
+  if ($('advance')) $('advance').href += '?coop=true';
+  peerChanged(false);
+  host = new Host(peerChanged, () => {});
+}
 await prepare();

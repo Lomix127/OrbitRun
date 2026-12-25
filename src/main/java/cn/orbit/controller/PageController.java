@@ -18,7 +18,8 @@ public class PageController {
     }
 
     @GetMapping("/game/{levelId}")
-    public String game(@PathVariable int levelId, Model model) {
+    public String game(@PathVariable int levelId, @RequestParam(defaultValue = "false") boolean coop, Model model) {
+        model.addAttribute("coop", coop);
         model.addAttribute("level", service.level(levelId));
         model.addAttribute("settings", service.settings());
         model.addAttribute("nextId", service.levels().stream()

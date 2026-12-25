@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>对局 · 星港逃逸</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/coop.css">
   <link rel="icon" href="/icon.svg">
   <script type="module" src="/js/scene.js"></script>
   <script type="module" src="/js/game.js"></script>
 </head>
-<body class="playing">
+<body class="playing" th:classappend="${coop ? 'coop' : ''}">
 <canvas id="sky" aria-hidden="true"></canvas>
 <main class="arena" th:attr="data-id=${level.id},data-volume=${settings.volume}">
   <header class="bar">
@@ -27,6 +28,18 @@
         <h2 id="title" th:text="${level.name}"></h2>
         <p id="desc">正在连接星港…</p>
         <p id="status" role="status"></p>
+        <div th:if="${coop}" class="room">
+          <b id="peerStatus" role="status">正在建立房间…</b>
+          <div id="pairing">
+            <img id="qr" alt="手机扫码加入房间" width="156" height="156">
+            <div>
+              <label>房间号 <strong id="roomCode">------</strong></label>
+              <p id="joinHint">正在生成邀请…</p>
+              <code id="inviteUrl"></code>
+              <label>网卡 <select aria-label="本机地址" id="network"></select></label>
+            </div>
+          </div>
+        </div>
         <div class="actions">
           <button id="begin" class="btn gold" hidden>开始挑战</button>
           <button id="resume" class="btn gold" hidden>继续游戏</button>

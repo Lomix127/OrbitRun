@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>导航台 · 星港逃逸</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/coop.css">
+  <script type="module" src="/js/scene.js"></script>
+  <script type="module" src="/js/navigator.js"></script>
+</head>
+<body class="navigator">
+<canvas id="sky" aria-hidden="true"></canvas>
+<main class="panel join-panel" id="entry">
+  <small>ORBIT RUN / CO-OP</small>
+  <h1>加入导航台</h1>
+  <p>在电脑上选择「双人协作」，输入屏幕上的六位房间号。</p>
+  <form id="joinForm">
+    <input id="code" aria-label="房间号" placeholder="000000" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" required>
+    <button class="btn gold" id="connect">加入房间</button>
+  </form>
+  <p role="status" id="joinMessage"></p>
+</main>
+<main id="radar" hidden>
+  <header class="nav-top">
+    <div><small id="roomLabel">ORBIT RUN</small><h2 id="stage">导航台</h2></div>
+    <button id="leave">退出房间</button>
+  </header>
+  <div class="nav-state"><b id="phase">连接中</b><span id="navCount"></span></div>
+  <div class="nav-map"><canvas id="overview" aria-label="实时迷宫全图"></canvas></div>
+  <div class="legend"><span>行动者</span><span>追捕者</span><span>出口</span><span>安全屋</span></div>
+  <div id="telemetry"><span id="navEnergy"></span><span id="navItem"></span><span id="navHunter"></span></div>
+  <p id="navNotice" role="status">等待电脑开始挑战</p>
+</main>
+</body>
+</html>
