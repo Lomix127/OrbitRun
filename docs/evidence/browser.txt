@@ -1,0 +1,6 @@
+Settings saved, media reload and pause OK
+Loss, offline, retry OK
+Exit via item room OK 收集 39 / 55 颗 · 用时 00:11
+Second stage exit OK 收集 71 / 98 颗 · 用时 00:19
+Switch level and history OK 5
+Restart persistence OK

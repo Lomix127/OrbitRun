@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>主菜单 · 星港逃逸</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/icon.svg">
+  <script type="module" src="/js/scene.js"></script>
+  <script type="module" src="/js/menu.js"></script>
+</head>
+<body class="home">
+<canvas id="sky" aria-hidden="true"></canvas>
+<header class="top">
+  <span class="brand"><img src="/icon.svg" alt=""> ORBIT ARCADE</span>
+  <button id="help"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3v.1"/></svg>玩法说明</button>
+</header>
+<main class="landing">
+  <div class="logo">
+    <h1>星港<span>逃逸</span></h1>
+    <div class="sub"><i></i> ORBIT RUN <i></i></div>
+  </div>
+  <div class="choices" th:unless="${#lists.isEmpty(levels)}">
+    <div class="level">
+      <button aria-label="上一关" id="prev"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="m14 6-6 6 6 6"/></svg></button>
+      <div th:each="l,it : ${levels}" class="stage" th:attr="data-id=${l.id}" th:hidden="${!it.first}">
+        <small th:text="|STAGE ${#numbers.formatInteger(l.id,2)}|"></small>
+        <b th:text="${l.name}"></b>
+      </div>
+      <button aria-label="下一关" id="next"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="m14 6-6 6 6 6"/></svg></button>
+    </div>
+    <a class="btn gold start" id="start" th:href="@{/game/{id}(id=${levels[0].id})}"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path fill="currentColor" stroke="none" d="M5 2v20l16-10Z"/></svg>开始游戏</a>
+    <div class="pair">
+      <a class="btn" href="/records"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6 3h12v5a6 6 0 1 1-12 0V3Zm0 2H2v1q0 6 5 6m11-7h4v1q0 6-5 6m-5 2v6m-5 1h10"/></svg>战绩</a>
+      <a class="btn" href="/settings"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10 3h4l.5 2.3 2 .9 2-1.1 2.3 3.5L19 10v4l1.8 1.4-2.3 3.5-2-1.1-2 .9L14 21h-4l-.5-2.3-2-.9-2 1.1-2.3-3.5L5 14v-4L3.2 8.6l2.3-3.5 2 1.1 2-.9Z"/><circle cx="12" cy="12" r="3"/></svg>设置</a>
+    </div>
+  </div>
+  <p th:if="${#lists.isEmpty(levels)}">暂无可用关卡</p>
+</main>
+<dialog id="guide" class="panel">
+  <h2>玩法说明</h2>
+  <p>用 <strong>W A S D</strong> 四向移动。收集至少 <strong>70%</strong> 的金色能量球，进入绿色出口。收齐后逃脱可获得完美通关。</p>
+  <p>红色巡查机将在开局 3 秒后追捕你。碰到它就会被捕。</p>
+  <p>花 <strong>5 点</strong> 能量穿过蓝色门进入安全屋，收集进度不变。屋内可躲避追捕，任一门都能免费离开。</p>
+  <p>接触道具自动拾取，满槽按 <strong>E</strong> 替换。按 <strong>空格</strong> 使用，隐身 5 秒、加速或冻结 3 秒。冻结时仍有碰撞危险。</p>
+  <form method="dialog"><button class="btn gold">知道了</button></form>
+</dialog>
+</body>
+</html>
